@@ -105,7 +105,8 @@ onUnmounted(() => typed?.destroy())
 
 /* 打字机这一行：书写体，和上面的几何无衬线搭一软一硬 */
 .hero-greeting {
-  min-height: 2.1em;
+  --greeting-lines: 1.4;
+  min-height: calc(1.5em * var(--greeting-lines));
   margin: 1.35rem 0 0;
   padding: 0 0.2rem;
   font-family: var(--font-script);
@@ -125,6 +126,13 @@ onUnmounted(() => typed?.destroy())
   color: rgba(255, 255, 255, 0.55);
   font-weight: 300;
   animation: hero-caret 1.1s step-end infinite;
+}
+
+/* 手机宽度下最长那句会折成两行，直接预留两行，别等打完才把按钮顶下去 */
+@media (max-width: 560px) {
+  .hero-greeting {
+    --greeting-lines: 2;
+  }
 }
 
 .hero-start {
