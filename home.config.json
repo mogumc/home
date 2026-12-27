@@ -45,7 +45,7 @@
     { "name": "Telegram", "icon": "telegram", "url": "https://t.me/moguqaq" },
     { "name": "Steam", "icon": "steam", "url": "https://steamcommunity.com/id/mogumc" },
     { "name": "OSU!", "icon": "circle", "url": "https://osu.ppy.sh/users/15073827" },
-    { "name": "邮箱", "icon": "envelope-paper-fill", "url": "mailto:mogumc@outlook.com" }
+    { "name": "邮箱", "icon": "envelope-paper-fill", "url": "mailto:mogumc@oshin.team" }
   ],
 
   "homeSites": [
