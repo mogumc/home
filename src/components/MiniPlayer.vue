@@ -10,7 +10,7 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
-const { title, artist, cover, isPlaying, hasPlayed, percent, currentLyric, toggle, next } =
+const { title, artist, cover, isPlaying, hasPlayed, failed, percent, currentLyric, toggle, next } =
   usePlayer()
 
 /** 音乐页本身就是播放器；没主动播过也不显示，别无缘无故占着屏幕 */
@@ -27,7 +27,10 @@ const visible = computed(
  * 第二行：播着的时候显示正在唱的那句（只取原文，翻译放不下），
  * 暂停就退回歌手名，别把上一句歌词冻在那儿。
  */
-const subline = computed(() => (isPlaying.value && currentLyric.value) || artist.value)
+const subline = computed(() => {
+  if (failed.value) return '音频加载失败，点播放键重试'
+  return (isPlaying.value && currentLyric.value) || artist.value
+})
 
 /* ---------- 收起/展开 ---------- */
 /**
@@ -116,8 +119,16 @@ watch(visible, (value) => {
       </span>
 
       <div class="mini-actions">
-        <button type="button" :title="isPlaying ? '暂停' : '播放'" @click="toggle">
-          <i class="bi" :class="isPlaying ? 'bi-pause-fill' : 'bi-play-fill'" aria-hidden="true"></i>
+        <button
+          type="button"
+          :title="failed ? '重试' : isPlaying ? '暂停' : '播放'"
+          @click="toggle"
+        >
+          <i
+            class="bi"
+            :class="failed ? 'bi-arrow-clockwise' : isPlaying ? 'bi-pause-fill' : 'bi-play-fill'"
+            aria-hidden="true"
+          ></i>
         </button>
         <button type="button" title="下一首" @click="next">
           <i class="bi bi-skip-forward-fill" aria-hidden="true"></i>

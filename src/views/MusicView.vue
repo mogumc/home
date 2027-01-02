@@ -15,6 +15,8 @@ const {
   cover,
   lyricView,
   notice,
+  loading,
+  failed,
   isPlaying,
   percent,
   currentText,
@@ -29,6 +31,7 @@ const {
   next,
   prev,
   toggle,
+  retry,
   seek,
   playIndex,
   toggleDevTools,
@@ -127,7 +130,18 @@ onBeforeUnmount(() => {
         <input v-model.number="volume" type="range" min="0" max="1" step="0.01" aria-label="音量" />
       </div>
 
-      <p v-if="notice" class="notice">{{ notice }}</p>
+      <div v-if="failed" class="notice notice-error" role="alert">
+        <p class="notice-text">{{ notice || '音频加载失败' }}</p>
+        <div class="notice-actions">
+          <button type="button" class="notice-btn" @click="retry">重试</button>
+          <button type="button" class="notice-btn" @click="next">下一首</button>
+        </div>
+      </div>
+      <p v-else-if="loading" class="notice notice-loading">
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+        音频加载中，请稍候…
+      </p>
+      <p v-else-if="notice" class="notice">{{ notice }}</p>
 
       <form v-if="devVisible" id="dev-box" @submit.prevent="playByIndex">
         <input
@@ -391,6 +405,59 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   text-align: center;
   color: rgba(255, 255, 255, 0.55);
+}
+
+.notice-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.notice-loading .bi {
+  display: inline-block;
+  animation: notice-spin 1s linear infinite;
+}
+
+@keyframes notice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.notice-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.notice-text {
+  margin: 0;
+  color: rgba(255, 214, 198, 0.85);
+}
+
+.notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notice-btn {
+  padding: 0.28rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.notice-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 #dev-box {

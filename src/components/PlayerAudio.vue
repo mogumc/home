@@ -13,6 +13,9 @@ const {
   shouldAutoplay,
   handleMetadata,
   handleCanPlay,
+  handlePlaying,
+  handleWaiting,
+  handleProgress,
   handlePlay,
   handlePause,
   handleEnded,
@@ -34,6 +37,9 @@ onUnmounted(stopPlayer)
     :preload="shouldAutoplay ? 'auto' : 'metadata'"
     @timeupdate="handleTimeUpdate"
     @loadedmetadata="handleMetadata"
+    @progress="handleProgress"
+    @waiting="handleWaiting"
+    @playing="handlePlaying"
     @ended="handleEnded"
     @error="handleAudioError"
     @canplay="handleCanPlay"
