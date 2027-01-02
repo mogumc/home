@@ -130,19 +130,6 @@ onBeforeUnmount(() => {
         <input v-model.number="volume" type="range" min="0" max="1" step="0.01" aria-label="音量" />
       </div>
 
-      <div v-if="failed" class="notice notice-error" role="alert">
-        <p class="notice-text">{{ notice || '音频加载失败' }}</p>
-        <div class="notice-actions">
-          <button type="button" class="notice-btn" @click="retry">重试</button>
-          <button type="button" class="notice-btn" @click="next">下一首</button>
-        </div>
-      </div>
-      <p v-else-if="loading" class="notice notice-loading">
-        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-        音频加载中，请稍候…
-      </p>
-      <p v-else-if="notice" class="notice">{{ notice }}</p>
-
       <form v-if="devVisible" id="dev-box" @submit.prevent="playByIndex">
         <input
           v-model="devInput"
@@ -220,6 +207,30 @@ onBeforeUnmount(() => {
       </div>
     </section>
   </div>
+
+  <!-- 提示走固定悬浮条，不参与播放台排版，出现/消失不会把下面的内容顶动 -->
+  <Transition name="toast">
+    <div v-if="failed || loading || notice" class="player-toast-wrap">
+      <div
+        class="player-toast glass"
+        :class="{ 'is-error': failed, 'is-loading': loading && !failed }"
+        :role="failed ? 'alert' : 'status'"
+      >
+        <template v-if="failed">
+          <p class="toast-text">{{ notice || '音频加载失败' }}</p>
+          <div class="toast-actions">
+            <button type="button" class="toast-btn" @click="retry">重试</button>
+            <button type="button" class="toast-btn" @click="next">下一首</button>
+          </div>
+        </template>
+        <p v-else-if="loading" class="toast-text">
+          <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+          音频加载中，请稍候…
+        </p>
+        <p v-else class="toast-text">{{ notice }}</p>
+      </div>
+    </div>
+  </Transition>
 </template>
 
 <style scoped>
@@ -399,51 +410,65 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.notice {
-  margin: 1rem 0 0;
+.player-toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* 压在固定页脚上方，和迷你播放器同一条底线 */
+  bottom: calc(var(--footer-height) + 0.9rem);
+  z-index: 9996;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.player-toast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(100%, 420px);
+  padding: 0.6rem 1.05rem;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
   font-size: 0.78rem;
   line-height: 1.5;
   text-align: center;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.62);
+  pointer-events: auto;
 }
 
-.notice-loading {
+.toast-text {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  margin: 0;
 }
 
-.notice-loading .bi {
+.toast-text .bi {
   display: inline-block;
-  animation: notice-spin 1s linear infinite;
+  animation: toast-spin 1s linear infinite;
 }
 
-@keyframes notice-spin {
+@keyframes toast-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.notice-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
+.player-toast.is-error .toast-text {
+  color: rgba(255, 214, 198, 0.88);
 }
 
-.notice-text {
-  margin: 0;
-  color: rgba(255, 214, 198, 0.85);
-}
-
-.notice-actions {
+.toast-actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.notice-btn {
+.toast-btn {
   padding: 0.28rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
@@ -455,9 +480,20 @@ onBeforeUnmount(() => {
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.notice-btn:hover {
+.toast-btn:hover {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.4);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 #dev-box {
